@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EHR考勤异常处理小助手 · 下载</title>
+<meta name="description" content="旺旺 EHR 考勤异常处理 Chrome 扩展：加班、迟到请假、未打卡一键转草稿，已申请单据自动标记防重复。">
+<style>
+  :root{
+    --ink:#17202b; --muted:#5b6b7c; --line:#e3e9f0; --bg:#f7f9fc;
+    --accent:#1f5eff; --accent-dark:#1748c4; --ok:#0e7a3d; --warn-bg:#fff7e8; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 24px 72px}
+  header{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:13px;letter-spacing:.18em;color:var(--accent);font-weight:600;margin-bottom:14px}
+  h1{font-size:clamp(30px,6vw,44px);line-height:1.2;font-weight:700;letter-spacing:-.01em}
+  .sub{margin-top:16px;font-size:17px;color:var(--muted);max-width:34em}
+  .cta-row{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+  button#download{
+    appearance:none;border:0;cursor:pointer;background:var(--accent);color:#fff;
+    font-size:17px;font-weight:600;padding:15px 34px;border-radius:10px;
+    transition:background .15s ease, transform .1s ease;
+  }
+  button#download:hover{background:var(--accent-dark)}
+  button#download:active{transform:translateY(1px)}
+  button#download:disabled{background:#9db9f5;cursor:wait}
+  .version{font-size:14px;color:var(--muted)}
+  .version b{color:var(--ink);font-weight:600}
+  #status{margin-top:14px;font-size:14px;min-height:1.4em}
+  #status.ok{color:var(--ok)}
+  #status.err{color:#b3261e}
+  section{padding:36px 0 4px}
+  h2{font-size:20px;font-weight:700;margin-bottom:16px}
+  ul.features{list-style:none}
+  ul.features li{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
+  ul.features li:last-child{border-bottom:0}
+  ul.features .k{flex:0 0 6.5em;font-weight:600}
+  ul.features .v{color:var(--muted)}
+  ol.steps{list-style:none;counter-reset:step}
+  ol.steps li{counter-increment:step;position:relative;padding:10px 0 10px 48px;color:var(--muted)}
+  ol.steps li::before{
+    content:counter(step);position:absolute;left:0;top:8px;width:30px;height:30px;
+    border-radius:50%;background:#e8efff;color:var(--accent);font-weight:700;
+    display:flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  ol.steps b{color:var(--ink);font-weight:600}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;
+    background:#eef2f8;border:1px solid var(--line);border-radius:5px;padding:1px 6px;
+  }
+  .note{
+    margin-top:20px;background:var(--warn-bg);border:1px solid #f0dfba;border-radius:10px;
+    padding:14px 18px;font-size:14.5px;color:var(--warn);
+  }
+  .plain{color:var(--muted);font-size:15px}
+  .plain li{margin:6px 0 6px 1.2em}
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  @media (max-width:560px){
+    header{padding:44px 0 32px}
+    ul.features li{flex-direction:column;gap:2px}
+    ul.features .k{flex:none}
+    button#download{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">CHROME 扩展 · 旺旺 EHR</div>
+    <h1>EHR考勤异常处理小助手</h1>
+    <p class="sub">把加班、迟到请假、未打卡一键转成 EHR 草稿，省去逐条手工填写。已申请的单据会自动标记，不会重复提交。</p>
+    <div class="cta-row">
+      <button id="download" type="button">下载扩展（ZIP）</button>
+      <span class="version">当前版本 <b id="version">v1.3.7</b> · 解压后即扩展文件夹</span>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </header>
+
+  <section>
+    <h2>功能</h2>
+    <ul class="features">
+      <li><span class="k">加班</span><span class="v">按打卡记录自动核算工作日 / 周末 / 节假日加班时长，勾选后一键存草稿。</span></li>
+      <li><span class="k">迟到请假</span><span class="v">迟到自动生成请假记录，假别可选调休 / 事假(扣本薪) / 年假，可逐行选、批量切换、批量改事由。</span></li>
+      <li><span class="k">未打卡</span><span class="v">自动识别漏打上班卡 / 下班卡，生成未打卡申请草稿。</span></li>
+      <li><span class="k">防重复</span><span class="v">拉取打卡时同步查询审批中和已完成的单据，已申请的自动标出并取消勾选。周期没结束先申请一次，第二次打开也不会重复。</span></li>
+      <li><span class="k">只存草稿</span><span class="v">所有单据只保存到 EHR 草稿箱，不正式提交；提交前请到 EHR 里逐张核对。</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>安装</h2>
+    <ol class="steps">
+      <li>点上方按钮<b>下载 ZIP 并解压</b>，得到「EHR考勤异常处理小助手」文件夹。</li>
+      <li>Chrome 地址栏打开 <code>chrome://extensions</code>，右上角打开<b>开发者模式</b>。</li>
+      <li>点<b>加载已解压的扩展程序</b>，选择刚解压出来的文件夹。</li>
+      <li>工具栏出现扩展图标即安装完成。更新版本时重新下载、覆盖文件夹，再到 <code>chrome://extensions</code> 点扩展卡片上的刷新按钮。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>使用</h2>
+    <ol class="steps">
+      <li>先在 Chrome 里<b>登录 EHR</b>（ehr.want-want.com），保持登录状态。</li>
+      <li>点工具栏扩展图标打开小助手，点「自动读取 EHR 登录态」。</li>
+      <li>选择考勤周期，点「获取打卡记录」，加班 / 请假 / 未打卡三张表自动生成。</li>
+      <li>核对勾选（已申请的会自动取消勾选），按需改假别和事由。</li>
+      <li>分别点各表的保存按钮<b>存草稿</b>，到 EHR 草稿箱核对后再正式提交。</li>
+    </ol>
+    <div class="note">注意：只存草稿、不会正式提交。草稿箱里没提交的单据不会被标记为已申请，重复打开时请自己核对草稿箱。请假 / 出差等特殊情况可能误报，不需要的行取消勾选即可。</div>
+  </section>
+  <section>
+    <h2>教程视频</h2>
+    <p><a href="EHR考勤异常处理小助手-使用教程-v135.mp4">观看使用教程（约 2 分半，界面示意操作）</a></p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var FILES = ["manifest.json","app.html","app.js","background.js","styles.css","icons/icon-16.png","icons/icon-48.png","icons/icon-128.png"];
+  var FOLDER = "EHR考勤异常处理小助手";
+  var version = "1.3.7";
+  var btn = document.getElementById("download");
+  var status = document.getElementById("status");
+  var versionEl = document.getElementById("version");
+
+  // 显示仓库里的实际版本（读不到就用页面写死的）
+  fetch("extension/manifest.json", {cache:"no-store"})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(m){
+      if (m && m.version) { version = m.version; versionEl.textContent = "v" + version; }
+    })
+    .catch(function(){});
+
+  // ---- 最小 ZIP 生成（STORE 不压缩，UTF-8 文件名），无外部依赖 ----
+  var CRC_TABLE = null;
+  function crc32(bytes){
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Int32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c;
+      }
+    }
+    var crc = -1;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ -1) >>> 0;
+  }
+  function dosDateTime(d){
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds()/2)) & 31);
+    var date = (((Math.max(1980, d.getFullYear()) - 1980) & 127) << 9) | (((d.getMonth()+1) & 15) << 5) | (d.getDate() & 31);
+    return {time: time, date: date};
+  }
+  // files: [{name: "文件夹/文件名", data: Uint8Array}] -> Blob
+  function makeZip(files){
+    var enc = new TextEncoder();
+    var chunks = [], central = [], offset = 0;
+    var dt = dosDateTime(new Date());
+    files.forEach(function(f){
+      var nameBytes = enc.encode(f.name);
+      var crc = crc32(f.data);
+      var size = f.data.length;
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true);   // local file header
+      local.setUint16(4, 20, true);           // version needed
+      local.setUint16(6, 0x0800, true);       // UTF-8 filename flag
+      local.setUint16(8, 0, true);            // STORE
+      local.setUint16(10, dt.time, true);
+      local.setUint16(12, dt.date, true);
+      local.setUint32(14, crc, true);
+      local.setUint32(18, size, true);
+      local.setUint32(22, size, true);
+      local.setUint16(26, nameBytes.length, true);
+      local.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(local.buffer), nameBytes, f.data);
+
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true);     // central directory
+      cen.setUint16(4, 20, true);             // version made by
+      cen.setUint16(6, 20, true);             // version needed
+      cen.setUint16(8, 0x0800, true);
+      cen.setUint16(10, 0, true);
+      cen.setUint16(12, dt.time, true);
+      cen.setUint16(14, dt.date, true);
+      cen.setUint32(16, crc, true);
+      cen.setUint32(20, size, true);
+      cen.setUint32(24, size, true);
+      cen.setUint16(28, nameBytes.length, true);
+      cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBytes);
+
+      offset += 30 + nameBytes.length + size;
+    });
+    var centralSize = central.reduce(function(s,c){ return s + c.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, files.length, true);
+    end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    return new Blob(chunks.concat(central, [new Uint8Array(end.buffer)]), {type:"application/zip"});
+  }
+  // ---- ZIP 生成结束 ----
+
+  btn.addEventListener("click", function(){
+    btn.disabled = true;
+    status.className = "";
+    status.textContent = "正在打包最新版本…";
+    Promise.all(FILES.map(function(name){
+      return fetch("extension/" + name, {cache:"no-store"}).then(function(r){
+        if (!r.ok) throw new Error(name + " 读取失败（HTTP " + r.status + "）");
+        return r.arrayBuffer().then(function(buf){
+          return {name: FOLDER + "/" + name, data: new Uint8Array(buf)};
+        });
+      });
+    })).then(function(files){
+      // 以打包到的 manifest 版本为准命名
+      try {
+        var m = JSON.parse(new TextDecoder().decode(files[0].data));
+        if (m.version) { version = m.version; versionEl.textContent = "v" + version; }
+      } catch(e){}
+      var blob = makeZip(files);
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = FOLDER + "-v" + version + ".zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      status.className = "ok";
+      status.textContent = "已下载 v" + version + "，解压后按下方步骤加载文件夹即可。";
+    }).catch(function(err){
+      status.className = "err";
+      status.innerHTML = "打包失败：" + err.message +
+        "。可改到 <a href=\"https://github.com/sherzom/ehr-attendance-helper\">GitHub 仓库</a> 点 Code → Download ZIP，解压后加载 extension 文件夹。";
+    }).finally(function(){
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>
