@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "EHR考勤异常处理小助手",
-  "version": "1.3.7",
+  "version": "1.4.3",
+  "author": "小满、Saber",
   "description": "旺旺 EHR 考勤异常处理：加班、迟到请假、未打卡一键存草稿，已申请单据自动标记防重复",
   "permissions": [
     "cookies",
