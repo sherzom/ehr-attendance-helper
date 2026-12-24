@@ -1,324 +1,221 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EHR考勤异常处理小助手</title>
-  <link rel="stylesheet" href="styles.css" />
-  <style>
-    .ext-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--jade-tint);
-      color: var(--jade);
-      margin-left: 6px;
-    }
-    .cookie-banner {
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: var(--cobalt-tint);
-      border: 1px solid #d8e3ff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .cookie-banner-text {
-      font-size: 12.5px;
-      color: var(--cobalt);
-      line-height: 1.5;
-    }
-    .cookie-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .divider-line {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--ink-muted);
-    }
-    .divider-line::before,
-    .divider-line::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--line-soft);
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="ic-clock" viewBox="0 0 24 24"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0M12 6.5V12l3.8 2.4"/></symbol>
+    <symbol id="ic-leave" viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M7.5 3v4M16.5 3v4M3 10h18M8.5 15l2.3 2.3 4.7-4.7"/></symbol>
+    <symbol id="ic-miss" viewBox="0 0 24 24"><path d="M12 19H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4M3 9h18M7 14h3M18 13v4M18 20v.2"/></symbol>
+    <symbol id="ic-ext" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3 10 14M10 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="ic-rules" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20.5 11A8.5 8.5 0 0 0 5 7.2L3.5 9M3.5 4v5h5m-5 4A8.5 8.5 0 0 0 19 16.8l1.5-1.8m0 5v-5h-5"/></symbol>
+    <symbol id="ic-switch" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M9 8h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2M16 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h.5"/></symbol>
+    <symbol id="ic-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="ic-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14m-9 4v7m4-7v7"/></symbol>
+    <symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2M7 3v6h9V3M7 21v-7h10v7"/></symbol>
+    <symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+    <symbol id="ic-lock" viewBox="0 0 24 24"><path d="M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="ic-info" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 0-18 0 9 9 0 1 0 18 0M12 11v5M12 8v.1"/></symbol>
+  </svg>
   <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-name">EHR考勤异常处理小助手</span>
-        <span class="ext-badge">本地直连 · 免 VPN</span>
-        <span class="ext-badge">v1.3.7</span>
+    <div class="brand">
+      <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="10" fill="#007e6a"/>
+        <path d="M28 15a10.4 10.4 0 1 0-12 13M18 11v7l4 2" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path stroke="#acffcd" d="m20 26 3 3 7-8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" fill="none"/>
+      </svg>
+      <div class="brand-text">
+        <strong>EHR考勤异常处理小助手</strong><small>v1.4.3</small>
+        <span class="byline">作者：小满、Saber</span>
       </div>
-      <nav class="topbar-nav" aria-label="工具操作">
-        <button id="btnRules" type="button" class="nav-link">计算规则</button>
-        <a href="https://ehr.want-want.com/dashboard" target="_blank" rel="noopener noreferrer" class="nav-link" style="text-decoration:none;">打开旺旺 EHR</a>
-        <button id="btnSyncCookieNav" type="button" class="nav-link hidden">刷新 EHR 登录态</button>
-        <button id="btnSwitchAccount" type="button" class="nav-link nav-link-strong hidden">更换 Token</button>
-      </nav>
     </div>
+    <nav aria-label="工具">
+      <button id="btnRules"><svg aria-hidden="true" class="icon"><use href="#ic-rules"/></svg> 计算规则</button>
+      <a href="https://ehr.want-want.com/dashboard" target="_blank" rel="noopener noreferrer">打开 EHR <svg aria-hidden="true" class="icon"><use href="#ic-ext"/></svg></a>
+      <button id="accountToggle" class="hidden" aria-controls="account" aria-expanded="false">账号</button>
+    </nav>
   </header>
-
-  <!-- Stage 1: Auto-Detect EHR Cookie or Manual Token -->
-  <main id="authView" class="auth-shell">
-    <div class="auth-grid">
-      <section class="auth-intro">
-        <h1>考勤异常一键转草稿</h1>
-        <p class="auth-lead">浏览器插件本地直连旺旺 EHR，免 VPN、零跨境超时，自动读取当前浏览器 EHR 登录态。</p>
-        <ol class="flow-list">
-          <li>
-            <span class="flow-index">1</span>
-            <div>
-              <strong>自动读取 EHR 登录态</strong>
-              <p>只需在本浏览器登录过 <code>ehr.want-want.com</code>，插件自动获取 Token 并核验个人信息。</p>
-            </div>
-          </li>
-          <li>
-            <span class="flow-index">2</span>
-            <div>
-              <strong>秒级拉取打卡与节假日</strong>
-              <p>直连公司 EHR 与公共节假日接口，自动处理跨天凌晨与周末午/晚饭扣减。</p>
-            </div>
-          </li>
-          <li>
-            <span class="flow-index">3</span>
-            <div>
-              <strong>一键保存到 EHR 草稿箱</strong>
-              <p>自动调 EHR 核验官方时数与签名，保存后立即回查草稿明细确认落库。</p>
-            </div>
-          </li>
-        </ol>
-      </section>
-
-      <section class="auth-panel" aria-label="连接 EHR">
-        <form id="authForm" class="auth-form">
-          <div class="form-head">
-            <h2>连接旺旺 EHR</h2>
-            <p>优先自动读取浏览器中的 <code>MCHRID</code> 登录态，无需手动抓包。</p>
-          </div>
-
-          <div class="cookie-banner">
-            <div id="cookieStatusText" class="cookie-banner-text">
-              点击下方按钮自动读取当前浏览器已登录的 EHR 账号。
-            </div>
-            <div class="cookie-actions">
-              <button id="btnAutoCookie" type="button" class="btn btn-primary btn-sm">自动读取 EHR 登录态</button>
-              <a href="https://ehr.want-want.com/dashboard" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">去登录 EHR</a>
-            </div>
-          </div>
-
-          <div class="divider-line">或手动粘贴 Token / cURL</div>
-
-          <div class="field-block">
-            <label for="tokenInput">MCHR Token（手动兜底）</label>
-            <div class="secret-wrap">
-              <input
-                id="tokenInput"
-                type="password"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="粘贴 MCHR Token 或 Copy as cURL 内容"
-              />
-              <button id="btnToggleToken" type="button" class="secret-toggle" aria-label="显示或隐藏 Token">显示</button>
-            </div>
-            <div id="tokenDetected" class="field-ok hidden">已自动提取 MCHR Token</div>
-          </div>
-
-          <div id="authError" class="msg-box msg-error hidden" role="alert"></div>
-
-          <button id="btnConnect" type="submit" class="btn btn-outline btn-full">使用上方 Token 获取个人信息</button>
+  <main id="authView">
+    <section class="connect" aria-labelledby="welcome">
+      <svg class="illustration" viewBox="0 0 260 150" aria-hidden="true">
+        <defs>
+          <linearGradient id="paper" x2="0.3" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f0f9f6"/></linearGradient>
+          <linearGradient id="face" x2="0.7" y2="1"><stop stop-color="#22b59b"/><stop offset="1" stop-color="#006755"/></linearGradient>
+          <pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#c1d9d5"/></pattern>
+        </defs>
+        <rect x="10" y="25" width="240" height="108" rx="54" fill="url(#grid)"/>
+        <g transform="rotate(-10 116 75)">
+          <rect x="67" y="21" width="104" height="108" rx="13" fill="#d1ebe4" stroke="#a7d5c7"/>
+          <rect x="62" y="15" width="105" height="109" rx="13" fill="url(#paper)" stroke="#92c3b6"/>
+          <path d="M62 43V28q0-13 13-13h79q13 0 13 13v15Z" fill="#14574f"/>
+          <path d="M85 10v14m59-14v14" stroke="#5dc9aa" stroke-width="7" stroke-linecap="round"/>
+          <path d="M80 61h9m11 0h9m11 0h9m11 0h9M80 80h9m11 0h9m11 0h9M80 99h9m11 0h9" stroke="#c7ded8" stroke-width="9" stroke-linecap="round"/>
+          <path d="m97 79 5 5 10-11" stroke="#00856d" stroke-width="4" stroke-linecap="round" fill="none"/>
+        </g>
+        <circle cx="164" cy="97" r="40" fill="#0b594a" opacity=".13"/>
+        <circle cx="168" cy="95" r="39" fill="url(#face)" stroke="#fff" stroke-width="4"/>
+        <path d="M168 72v4m0 38v4m23-23h-4m-38 0h-4" stroke="#92ebd0" stroke-width="3" stroke-linecap="round"/>
+        <path d="M168 80v15l11 7" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" fill="none"/>
+        <path d="M204 23v16m-8-8h16M41 78v10m-5-5h10" stroke="#46bf9f" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h1 id="welcome">连接旺旺 EHR</h1>
+      <p>核对加班、迟到和缺卡记录，保存到 EHR 草稿箱。</p>
+      <div class="connection">
+        <p id="cookieStatusText" role="status">正在检查当前浏览器的登录状态…</p>
+        <a class="primary" href="https://ehr.want-want.com/dashboard" target="_blank" rel="noopener noreferrer">前往 EHR 登录 <svg aria-hidden="true" class="icon"><use href="#ic-ext"/></svg></a>
+        <button class="outline" id="btnAutoCookie">读取浏览器登录状态</button>
+      </div>
+      <div id="authError" class="hidden" role="alert"></div>
+      <details id="manualAuth">
+        <summary><svg aria-hidden="true" class="icon"><use href="#ic-right"/></svg> 手动输入 Token</summary>
+        <form id="authForm">
+          <label for="tokenInput">MCHR Token 或 cURL</label>
+          <div class="secret"><input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 Token 或 cURL 内容"><button type="button" id="btnToggleToken">显示</button></div>
+          <div id="tokenDetected" class="hidden">已提取 MCHR Token</div>
+          <button id="btnConnect" class="primary" type="submit">验证并连接</button>
         </form>
+      </details>
+      <div class="privacy"><svg aria-hidden="true" class="icon"><use href="#ic-lock"/></svg> 仅保存草稿，正式申请需在 EHR 中提交</div>
+    </section>
+  </main>
+  <main id="workspaceView" class="hidden">
+    <aside>
+      <nav class="sections" aria-label="考勤处理">
+        <h2>考勤处理</h2>
+        <button data-view="overtime" aria-current="page" aria-controls="overtime"><svg aria-hidden="true" class="icon"><use href="#ic-clock"/></svg> 加班记录 <b id="navOvertime">0</b></button>
+        <button data-view="leave" aria-controls="leave"><svg aria-hidden="true" class="icon"><use href="#ic-leave"/></svg> 迟到请假 <b id="leaveCount">0</b></button>
+        <button data-view="missing" aria-controls="missing"><svg aria-hidden="true" class="icon"><use href="#ic-miss"/></svg> 未打卡 <b id="missingCount">0</b></button>
+      </nav>
+      <div class="totals">
+        <h2>已选汇总</h2>
+        <div>加班 <span><strong id="metricHours">0</strong> 小时</span></div>
+        <div>请假 <span><strong id="metricLeaveHours">0</strong> 小时</span></div>
+        <div>未打卡 <span><strong id="metricMissingCount">0</strong> 次</span></div>
+      </div>
+      <section id="account">
+        <div id="quotaList"></div>
+        <div class="person"><span id="empAvatar"></span><div><strong id="empName"></strong><span id="empNoBadge"></span></div></div>
+        <p id="empOrg"></p>
+        <button id="btnSyncCookieNav"><svg aria-hidden="true" class="icon"><use href="#ic-refresh"/></svg> 刷新登录状态</button>
+        <button id="btnSwitchAccount"><svg aria-hidden="true" class="icon"><use href="#ic-switch"/></svg> 切换账号</button>
       </section>
+    </aside>
+    <div class="work">
+      <div class="surface">
+        <div class="page-head">
+          <h1 id="viewTitle">加班记录</h1>
+          <div class="query-rail">
+            <div class="segment" role="group" aria-label="查询方式">
+              <button class="seg-btn active" data-mode="cycle" aria-pressed="true">考勤周期</button>
+              <button class="seg-btn" data-mode="month" aria-pressed="false">自然月</button>
+              <button class="seg-btn" data-mode="custom" aria-pressed="false">自定义</button>
+            </div>
+            <div id="cycleControl"><input type="date" id="anchorDateInput" aria-label="考勤周期基准日" title="基准日所在的考勤周期"></div>
+            <div id="monthControl" class="hidden"><input type="month" id="monthInput" aria-label="自然月"></div>
+            <div id="customControl" class="hidden"><input type="date" id="startDateInput" aria-label="开始日期"> 至 <input type="date" id="endDateInput" aria-label="结束日期"></div>
+            <button class="outline" id="btnQueryAttendance">获取打卡记录</button>
+          </div>
+        </div>
+        <div class="summary" id="overview">
+          <div class="figure">
+            <div id="metricRange">-</div>
+            <div class="total"><strong id="viewTotal">0</strong><span id="viewUnit">小时</span></div>
+            <div id="breakdownText"></div><div id="leaveBreakdownText" hidden></div><div id="missingBreakdownText" hidden></div>
+          </div>
+          <button id="chartToggle" aria-expanded="false" aria-controls="dailyChart">查看分布<svg class="icon" aria-hidden="true"><use href="#ic-right"/></svg></button>
+          <div class="distribution" id="dailyChart">
+            <div class="chart-head"><span id="chartCaption">每日加班</span><span id="barInfo"></span></div>
+            <div id="bars" aria-label="按日期定位记录"></div>
+          </div>
+        </div>
+        <div id="workAlert" class="ledger-notice hidden" role="status"></div>
+        <div id="tableLoading" class="hidden" role="status"><span class="spinner"></span><span id="tableLoadingText"></span></div>
+        <section id="queryFailure" hidden>
+          <h2>未能获取考勤数据</h2>
+          <p>本次查询没有完成，暂时无法核对或保存草稿。</p>
+          <button class="outline" id="retryQuery"><svg aria-hidden="true" class="icon"><use href="#ic-refresh"/></svg>重新查询</button>
+        </section>
+        <section class="pane" id="overtime" aria-label="加班明细">
+          <div class="table-bar"><div class="tabs" role="group" aria-label="加班记录筛选">
+              <button data-filter="eligible" aria-pressed="true" class="tab-btn active">有效加班 <b id="countEligible">0</b></button>
+              <button data-filter="all" aria-pressed="false" class="tab-btn">全部打卡日 <b id="countAll">0</b></button>
+            </div>
+            <div class="actions"><button id="btnAddRow"><svg aria-hidden="true" class="icon"><use href="#ic-plus"/></svg> 新增</button><button id="btnCopyTsv"><svg aria-hidden="true" class="icon"><use href="#ic-copy"/></svg> 复制</button><button id="btnExportCsv"><svg aria-hidden="true" class="icon"><use href="#ic-down"/></svg> 导出 CSV</button></div></div>
+          <div class="bulk table-bar">
+            <div class="reason"><label for="batchReasonInput">批量事由</label><input id="batchReasonInput" type="text" placeholder="填写加班事由"><button class="outline" id="btnApplyReason">填入已选</button></div>
+            <label class="only"><input type="checkbox" data-only="overtime">只看已选</label>
+          </div>
+          <div class="table-wrap" id="tableWrap">
+            <table class="ledger-table" aria-label="加班明细">
+              <thead><tr><th class="c-check"><label><input type="checkbox" id="checkAll" aria-label="全选加班" title="全选会跳过已申请、已保存及待核对项"><span>全选加班</span></label></th>
+                <th>日期</th><th>原始打卡</th><th>加班开始</th><th>加班结束</th><th>时数</th><th>加班事由 *</th><th>操作</th></tr></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+            <p class="no-selected" hidden>没有勾选的记录。取消「只看已选」可查看全部明细。</p>
+          </div>
+          <footer class="ledger-foot">
+            <div><strong id="footSummary"></strong><span id="hiddenCount"></span><span id="validationHint" class="hidden"></span><small>仅存草稿，需到 EHR 核对后提交</small></div>
+            <button class="primary" id="btnSubmitDraft"><svg aria-hidden="true" class="icon"><use href="#ic-save"/></svg> 保存加班草稿 <b id="submitCount">0</b></button>
+          </footer>
+        </section>
+        <section class="pane" id="leave" hidden aria-label="请假明细">
+          <div class="table-bar"><div class="tip"><svg aria-hidden="true" class="icon"><use href="#ic-info"/></svg> 首次早卡晚于 08:30 时，按半小时向上取整。请核对假别和时数。</div></div>
+          <div class="bulk table-bar">
+            <div class="types"><span>批量假别</span><button id="btnLeaveAllTiaoxiu">调休</button><button id="btnLeaveAllShijia">事假（扣本薪）</button><button id="btnLeaveAllNianjia">年假</button></div>
+            <div class="reason"><label for="leaveBatchReasonInput">批量事由</label><input id="leaveBatchReasonInput" type="text" placeholder="填写请假事由"><button class="outline" id="btnLeaveApplyReason">填入已选</button></div>
+            <label class="only"><input type="checkbox" data-only="leave">只看已选</label>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table" aria-label="请假明细">
+              <thead><tr><th class="c-check"><label><input type="checkbox" id="leaveCheckAll" aria-label="全选请假" title="全选会跳过已申请、已保存及待核对项"><span>全选请假</span></label></th>
+                <th>日期</th><th>假别</th><th>首打卡</th><th>请假开始</th><th>请假结束</th><th>时数</th><th>请假事由</th></tr></thead>
+              <tbody id="leaveTableBody"></tbody>
+            </table>
+            <p class="no-selected" hidden>没有勾选的记录。取消「只看已选」可查看全部明细。</p>
+          </div>
+          <footer class="ledger-foot">
+            <div><strong id="leaveFootSummary"></strong><small><span id="leaveSubmitHours" hidden>0</span>仅存草稿，需到 EHR 核对后提交</small></div>
+            <button class="primary" id="btnSubmitLeave"><svg aria-hidden="true" class="icon"><use href="#ic-save"/></svg> 保存请假草稿 <b id="leaveSubmitCount">0</b></button>
+          </footer>
+        </section>
+        <section class="pane" id="missing" hidden aria-label="未打卡明细">
+          <div class="table-bar"><div class="tip"><svg aria-hidden="true" class="icon"><use href="#ic-info"/></svg> 请假覆盖的打卡时刻已默认跳过。出差、培训及未匹配的请假请手动核对。</div></div>
+          <div class="bulk table-bar">
+            <div class="reason"><label for="missingBatchReasonInput">批量原因</label><input id="missingBatchReasonInput" type="text" placeholder="填写未打卡原因"><button class="outline" id="missingApplyReason">填入已选</button></div>
+            <label class="only"><input type="checkbox" data-only="missing">只看已选</label>
+          </div>
+          <div class="table-wrap">
+            <table class="ledger-table" aria-label="未打卡明细">
+              <thead><tr><th class="c-check"><label><input type="checkbox" id="missingCheckAll" aria-label="全选未打卡" title="全选会跳过已申请、已保存及待核对项"><span>全选未打卡</span></label></th>
+                <th>日期</th><th>类型</th><th>当天打卡</th><th>应打卡开始</th><th>应打卡结束</th><th>未打卡原因</th></tr></thead>
+              <tbody id="missingTableBody"></tbody>
+            </table>
+            <p class="no-selected" hidden>没有勾选的记录。取消「只看已选」可查看全部明细。</p>
+          </div>
+          <footer class="ledger-foot">
+            <div><strong id="missingFootSummary"></strong><small>仅存草稿，需到 EHR 核对后提交</small></div>
+            <button class="primary" id="btnSubmitMissing"><svg aria-hidden="true" class="icon"><use href="#ic-save"/></svg> 保存未打卡草稿 <b id="missingSubmitCount">0</b></button>
+          </footer>
+        </section>
+      </div>
     </div>
   </main>
-
-  <!-- Stage 2: Unified Timecard Ledger Workspace -->
-  <main id="workspaceView" class="workspace-shell hidden">
-    <div class="ledger">
-      <section class="ledger-head">
-        <div class="identity-block">
-          <div id="empAvatar" class="avatar" aria-hidden="true">--</div>
-          <div class="identity-text">
-            <div class="identity-top">
-              <h1 id="empName" class="emp-name">-</h1>
-              <span id="empNoBadge" class="emp-no">-</span>
-              <span class="status-tag">已验证</span>
-            </div>
-            <p id="empOrg" class="emp-org">-</p>
-            <div id="quotaList" class="quota-row"></div>
-          </div>
-        </div>
-
-        <div class="hero-totals">
-          <div class="hero-total">
-            <span class="hero-total-label">已选加班合计</span>
-            <div class="hero-total-num"><strong id="metricHours">0</strong><span>小时</span></div>
-            <div id="breakdownText" class="hero-total-sub">已选 0 条</div>
-          </div>
-          <div class="hero-total">
-            <span class="hero-total-label">已选请假合计</span>
-            <div class="hero-total-num"><strong id="metricLeaveHours">0</strong><span>小时</span></div>
-            <div id="leaveBreakdownText" class="hero-total-sub">已选 0 条</div>
-          </div>
-          <div class="hero-total">
-            <span class="hero-total-label">已选未打卡</span>
-            <div class="hero-total-num"><strong id="metricMissingCount">0</strong><span>次</span></div>
-            <div id="missingBreakdownText" class="hero-total-sub">上班 0 · 下班 0</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="query-rail" aria-label="考勤区间查询">
-        <div class="query-controls">
-          <div class="seg" role="tablist" aria-label="查询方式">
-            <button type="button" class="seg-btn active" data-mode="cycle">考勤周期</button>
-            <button type="button" class="seg-btn" data-mode="month">自然月</button>
-            <button type="button" class="seg-btn" data-mode="custom">自定义</button>
-          </div>
-
-          <div class="date-inputs">
-            <div id="cycleControl" class="date-pair">
-              <label for="anchorDateInput" class="date-label">基准日</label>
-              <input id="anchorDateInput" type="date" class="rail-input" />
-            </div>
-            <div id="monthControl" class="date-pair hidden">
-              <input id="monthInput" type="month" class="rail-input" />
-            </div>
-            <div id="customControl" class="date-pair hidden">
-              <input id="startDateInput" type="date" class="rail-input" />
-              <span class="date-sep">至</span>
-              <input id="endDateInput" type="date" class="rail-input" />
-            </div>
-          </div>
-
-          <button id="btnQueryAttendance" type="button" class="btn btn-primary btn-sm">获取打卡记录</button>
-        </div>
-
-        <div class="query-meta">
-          <span class="query-meta-label">数据区间</span>
-          <span id="metricRange" class="query-meta-val">-</span>
-        </div>
-      </section>
-
-      <div id="workAlert" class="ledger-notice hidden" role="status"></div>
-
-      <section class="table-bar">
-        <div class="filter-tabs" role="tablist">
-          <button type="button" class="tab-btn active" data-filter="eligible">
-            有效加班 <span id="countEligible" class="tab-num">0</span>
-          </button>
-          <button type="button" class="tab-btn" data-filter="all">
-            全部打卡日 <span id="countAll" class="tab-num">0</span>
-          </button>
-        </div>
-
-        <div class="bar-actions">
-          <div class="batch-wrap">
-            <input id="batchReasonInput" type="text" class="rail-input batch-input" placeholder="批量填写已选行加班事由..." />
-            <button id="btnApplyReason" type="button" class="btn btn-outline btn-sm">填入选中</button>
-          </div>
-          <button id="btnAddRow" type="button" class="btn btn-outline btn-sm">新增行</button>
-          <button id="btnCopyTsv" type="button" class="btn btn-outline btn-sm">复制</button>
-          <button id="btnExportCsv" type="button" class="btn btn-outline btn-sm">导出 CSV</button>
-        </div>
-      </section>
-
-      <div id="tableLoading" class="table-loading hidden">
-        <div class="spinner" aria-hidden="true"></div>
-        <span id="tableLoadingText">正在直连 EHR 获取打卡记录与节假日信息...</span>
-      </div>
-
-      <div id="tableWrap" class="table-wrap">
-        <table class="ledger-table">
-          <thead>
-            <tr>
-              <th class="c-check"><input id="checkAll" type="checkbox" aria-label="全选" /></th>
-              <th class="c-date">日期 - 类型</th>
-              <th class="c-emp"><span class="req">*</span>工号</th>
-              <th class="c-name">姓名</th>
-              <th class="c-punch">原始打卡</th>
-              <th class="c-dt">加班开始时间</th>
-              <th class="c-dt">加班结束时间</th>
-              <th class="c-hours">加班时数</th>
-              <th class="c-reason"><span class="req">*</span>加班事由</th>
-              <th class="c-del" aria-label="删除"></th>
-            </tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </div>
-
-      <footer class="ledger-foot">
-        <div class="foot-left">
-          <span id="footSummary">共勾选 0 条</span>
-          <span id="validationHint" class="foot-warn hidden"></span>
-        </div>
-        <button id="btnSubmitDraft" type="button" class="btn btn-primary">
-          保存加班到草稿 (<span id="submitCount">0</span> 条)
-        </button>
-      </footer>
-      <section class="table-bar" style="margin-top:28px">
-        <div><strong>迟到请假</strong> <span class="tab-num" id="leaveCount">0</span>
-        <span style="opacity:.65;font-size:12px">工作日首打卡晚于 08:30，按每半小时 0.5 小时请假，假别可逐行选调休/事假(扣本薪)/年假</span></div>
-              </section>
-      <section class="table-bar lm-batch">
-        <div class="bar-actions">
-          <span class="lm-batch-label">已勾选一键改假别：</span>
-          <button id="btnLeaveAllTiaoxiu" type="button" class="btn btn-outline btn-sm">全部调休</button>
-          <button id="btnLeaveAllShijia" type="button" class="btn btn-outline btn-sm">全部事假(扣本薪)</button>
-          <button id="btnLeaveAllNianjia" type="button" class="btn btn-outline btn-sm">全部年假</button>
-          <input id="leaveBatchReasonInput" type="text" class="rail-input batch-input" placeholder="批量填写已勾选请假事由..." />
-          <button id="btnLeaveApplyReason" type="button" class="btn btn-outline btn-sm">填入已勾选</button>
-        </div>
-      </section>
-      <div class="table-wrap"><table class="ledger-table"><thead><tr>
-        <th class="c-check"><input id="leaveCheckAll" type="checkbox" aria-label="全选请假" /></th>
-        <th class="c-date">日期</th><th>假别</th><th class="c-punch">首打卡</th>
-        <th class="c-dt">请假开始</th><th class="c-dt">请假结束</th>
-        <th class="c-hours">时数</th><th class="c-reason">事由</th>
-      </tr></thead><tbody id="leaveTableBody"></tbody></table></div>
-      <footer class="ledger-foot"><div class="foot-left"><span id="leaveFootSummary">已勾选 0 条，合计 0 小时</span></div><button id="btnSubmitLeave" type="button" class="btn btn-primary">保存请假到草稿 (<span id="leaveSubmitCount">0</span> 条 · <span id="leaveSubmitHours">0</span> 小时)</button></footer>
-
-      <section class="table-bar" style="margin-top:28px">
-        <div><strong>未打卡</strong> <span class="tab-num" id="missingCount">0</span>
-        <span style="opacity:.65;font-size:12px">工作日缺早卡/晚卡自动识别（全天无打卡生成上班+下班两条）；已请假/出差日请取消勾选。每条保存为一份未打卡草稿。</span></div>
-              </section>
-      <section class="table-bar lm-batch">
-        <div class="bar-actions">
-          <input id="missingBatchReasonInput" type="text" class="rail-input batch-input" placeholder="批量填写已勾选未打卡原因..." />
-          <button id="missingApplyReason" type="button" class="btn btn-outline btn-sm">填入已勾选</button>
-        </div>
-      </section>
-      <div class="table-wrap"><table class="ledger-table"><thead><tr>
-        <th class="c-check"><input id="missingCheckAll" type="checkbox" aria-label="全选未打卡" /></th>
-        <th class="c-date">日期</th><th>类型</th><th class="c-punch">当天打卡</th>
-        <th class="c-dt">应打卡开始</th><th class="c-dt">应打卡结束</th><th class="c-reason">原因</th>
-      </tr></thead><tbody id="missingTableBody"></tbody></table></div>
-      <footer class="ledger-foot"><div class="foot-left"><span id="missingFootSummary">已勾选 0 次（上班 0 · 下班 0）</span></div><button id="btnSubmitMissing" type="button" class="btn btn-primary">保存未打卡到草稿 (<span id="missingSubmitCount">0</span> 次)</button></footer>
-
-    </div>
-  </main>
-
-  <!-- Rules Modal -->
-  <div id="rulesModal" class="modal hidden" aria-hidden="true">
+  <div id="toast" role="status" hidden></div>
+  <div id="rulesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle" aria-hidden="true" tabindex="-1">
     <div class="modal-backdrop" data-close-modal></div>
-    <div class="modal-box modal-narrow">
-      <div class="modal-head">
-        <h2>计算规则</h2>
-        <button type="button" class="modal-close" data-close-modal aria-label="关闭">关闭</button>
-      </div>
-      <div class="modal-body rule-stack">
+    <section class="modal-box">
+      <div class="modal-head"><h2 id="rulesModalTitle">计算规则</h2><button class="modal-close" data-close-modal aria-label="关闭"><svg aria-hidden="true" class="icon"><use href="#ic-close"/></svg></button></div>
+            <div class="modal-body rule-stack">
         <div class="rule-row">
           <span class="day-tag tag-workday">工作日 / 调休补班</span>
           <p>18:00 起算，下班打卡满 19:00 记 1 小时（不足 19:00 不算）；19:00 后每满 30 分钟增加 0.5 小时，不足 30 分钟舍去。</p>
@@ -337,73 +234,47 @@
         </div>
         <div class="rule-row">
           <span class="day-tag tag-holiday">未打卡</span>
-          <p>工作日（含调休补班）自动识别缺卡：只有下午/晚上打卡记为缺早卡（上班卡），只有上午打卡记为缺晚卡（下班卡），全天无打卡生成上班+下班两条。周末、法定节假日与未来日期不识别；次日凌晨 04:00 前的打卡归属前一天，不算当天早卡。已请假、出差、培训等无打卡日也会被识别，保存前请取消勾选。每条未打卡保存为一份草稿，刷进 08:30、刷出 17:30，原因默认「漏打卡」。</p>
+          <p>工作日（含调休补班）自动识别缺卡：只有下午/晚上打卡记为缺早卡（上班卡），只有上午打卡记为缺晚卡（下班卡），全天无打卡生成上班+下班两条。周末、法定节假日与未来日期不识别；次日凌晨 04:00 前的打卡计为前一天的晚卡。当日按上海时间 08:30 起判断缺早卡，17:30 起判断缺晚卡。审批中或已完成的请假覆盖上班或下班时刻时，仅取消勾选对应的早卡或晚卡。只有日期的请假会标记为待核对。请自行核对出差、培训等其他情况。每条未打卡保存为一份草稿，刷进 08:30、刷出 17:30，原因默认「漏打卡」。</p>
         </div>
         <div class="rule-row">
           <span class="day-tag tag-neutral">已申请标记</span>
-          <p>获取打卡时会自动查询 EHR 中审批中与已完成的加班、请假、未打卡单据，匹配上的记录会标「已申请」并默认取消勾选（全选也会跳过），避免重复申请；如需补申请可手动重新勾选。草稿箱里的单据不在标记范围内。</p>
+          <p>获取打卡时会自动查询 EHR 中审批中与已完成的加班、请假、未打卡单据，加班和请假按时段匹配，缺卡按日期和上下班方向匹配。已申请、部分重叠或只有日期可供核对的记录默认取消勾选，全选会跳过。核对后可单独勾选。</p>
         </div>
         <div class="rule-row">
           <span class="day-tag tag-neutral">草稿说明</span>
-          <p>加班、迟到请假、未打卡均只保存到 EHR 草稿箱并回查确认，不会自动发起申请；请到 EHR 草稿箱核对后再自行提交。</p>
+          <p>同一批次的重复、重叠时段及同日同方向缺卡需先核对，迟到和缺卡起止日期应相同。只保存草稿，不发起审批。回查无法确认的记录标为待核对，仅在取得明确流程单号时展示。当前页面会跳过已保存和待核对的记录。重新打开插件后不会自动查询历史草稿，请先到 EHR 草稿箱核对，避免重复创建。</p>
         </div>
         <div class="rule-row">
           <span class="day-tag tag-neutral">考勤周期</span>
           <p>EHR 默认按上月 26 日至本月 25 日为一个考勤周期；选择自然月或自定义日期时会自动跨周期合并并过滤。</p>
         </div>
       </div>
-    </div>
+    </section>
   </div>
-
-  <!-- Saving Progress Modal -->
-  <div id="savingModal" class="modal hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="savingModalTitle">
+  <div id="savingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="savingModalTitle" aria-hidden="true" tabindex="-1">
     <div class="modal-backdrop"></div>
-    <div class="modal-box modal-narrow saving-box">
-      <div class="saving-head">
-        <div class="spinner spinner-lg" aria-hidden="true"></div>
-        <div>
-          <h2 id="savingModalTitle">正在保存到 EHR 草稿箱</h2>
-          <p id="savingSummary" class="saving-sub">正在处理加班单据，请稍候...</p>
-        </div>
-      </div>
-      <div class="saving-tip">
-        正在本地直连 EHR 校验每段加班时数并回查草稿明细，通常只需 <strong>3–10 秒</strong>，请勿关闭页面。
-      </div>
-      <ol id="savingSteps" class="saving-steps">
-        <li data-step="0"><span class="step-dot"></span>初始化 EHR 加班申请表单</li>
-        <li data-step="1"><span class="step-dot"></span>向 EHR 核验加班时数与签名（同时段已自动去重）</li>
-        <li data-step="2"><span class="step-dot"></span>写入 EHR 草稿箱</li>
-        <li data-step="3"><span class="step-dot"></span>回查草稿明细确认全部落库</li>
-      </ol>
-      <div class="saving-foot">
-        <span>请勿重复点击提交</span>
-        <span id="savingElapsed" class="saving-timer">已等待 0 秒</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Draft Result Modal -->
-  <div id="draftModal" class="modal hidden" aria-hidden="true">
-    <div class="modal-backdrop" data-close-modal></div>
-    <div class="modal-box">
-      <div class="modal-head">
-        <h2 id="draftModalTitle">草稿提交结果</h2>
-        <button type="button" class="modal-close" data-close-modal aria-label="关闭">关闭</button>
-      </div>
+    <section class="modal-box">
+      <div class="modal-head"><h2 id="savingModalTitle">正在保存草稿</h2><span class="spinner"></span></div>
       <div class="modal-body">
-        <p id="draftModalMessage" class="modal-text"></p>
-        <div id="draftModalActions" class="draft-modal-actions hidden">
-          <a href="https://ehr.want-want.com/dashboard" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">前往 EHR 查看草稿</a>
-          <span id="draftModalRef" class="draft-ref"></span>
-        </div>
-        <details class="code-fold" open>
-          <summary id="draftModalSummary">本次保存的明细</summary>
-          <pre id="draftModalJson" class="json-preview"></pre>
-        </details>
+        <p id="savingSummary" aria-live="polite"></p>
+        <ol id="savingSteps"><li>初始化 EHR 表单</li><li>核验申请时段和时数</li><li>写入 EHR 草稿箱</li><li>回查草稿明细</li></ol>
+        <div class="waiting">请勿关闭页面 <span id="savingElapsed"></span></div>
       </div>
-    </div>
+    </section>
   </div>
-
+  <div id="draftModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="draftModalTitle" aria-hidden="true" tabindex="-1">
+    <div class="modal-backdrop" data-close-modal></div>
+    <section class="modal-box">
+      <div class="modal-head"><h2 id="draftModalTitle">草稿结果</h2><button class="modal-close" data-close-modal aria-label="关闭"><svg aria-hidden="true" class="icon"><use href="#ic-close"/></svg></button></div>
+      <div class="modal-body">
+        <p id="draftModalMessage"></p>
+        <h3 id="draftModalSummary">本次发送明细</h3>
+        <div id="draftRows"></div>
+        <details class="raw"><summary><svg aria-hidden="true" class="icon"><use href="#ic-right"/></svg> 查看详细数据</summary><pre id="draftModalJson"></pre></details>
+        <div id="draftModalActions"><span id="draftModalRef"></span><a class="primary" href="https://ehr.want-want.com/dashboard" target="_blank" rel="noopener noreferrer">前往 EHR 核对 <svg aria-hidden="true" class="icon"><use href="#ic-ext"/></svg></a></div>
+      </div>
+    </section>
+  </div>
   <script src="app.js" type="module"></script>
 </body>
 </html>
