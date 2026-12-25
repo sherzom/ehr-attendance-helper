@@ -30,6 +30,8 @@
   button#download:hover{background:var(--accent-dark)}
   button#download:active{transform:translateY(1px)}
   button#download:disabled{background:#9db9f5;cursor:wait}
+  .dl-count{font-size:14px;color:var(--muted);display:none}
+  .dl-count b{color:var(--ink);font-weight:600}
   .version{font-size:14px;color:var(--muted)}
   .version b{color:var(--ink);font-weight:600}
   #status{margin-top:14px;font-size:14px;min-height:1.4em}
@@ -79,6 +81,7 @@
     <p class="sub">把加班、迟到请假、未打卡一键转成 EHR 草稿，省去逐条手工填写。已申请的单据会自动标记，不会重复提交。</p>
     <div class="cta-row">
       <button id="download" type="button">下载扩展（ZIP）</button>
+      <span class="dl-count" id="dl-count">已下载 <b id="dl-count-num">0</b> 次</span>
       <span class="version">当前版本 <b id="version">v1.4.3</b> · 解压后即扩展文件夹</span>
     </div>
     <p id="status" role="status" aria-live="polite"></p>
@@ -131,6 +134,31 @@
   var btn = document.getElementById("download");
   var status = document.getElementById("status");
   var versionEl = document.getElementById("version");
+  var countEl = document.getElementById("dl-count");
+  var countNumEl = document.getElementById("dl-count-num");
+  var COUNT_BASE = "https://abacus.jasoncameron.dev";
+  var COUNT_PATH = "/sherzom-ehr-attendance-helper/downloads";
+
+  // 下载次数（免费计数服务，失败就隐藏，不影响下载）
+  function showCount(v){
+    if (typeof v === "number" && isFinite(v)) {
+      countNumEl.textContent = v.toLocaleString("zh-CN");
+      countEl.style.display = "inline";
+    }
+  }
+  fetch(COUNT_BASE + "/get" + COUNT_PATH, {cache:"no-store"})
+    .then(function(r){
+      if (r.status === 404) { showCount(0); return null; } // 还没人下载过
+      return r.ok ? r.json() : null;
+    })
+    .then(function(d){ if (d) showCount(d.value); })
+    .catch(function(){});
+  function hitCount(){
+    fetch(COUNT_BASE + "/hit" + COUNT_PATH, {cache:"no-store"})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if (d) showCount(d.value); })
+      .catch(function(){});
+  }
 
   // 显示仓库里的实际版本（读不到就用页面写死的）
   fetch("extension/manifest.json", {cache:"no-store"})
@@ -212,6 +240,7 @@
   // ---- ZIP 生成结束 ----
 
   btn.addEventListener("click", function(){
+    hitCount();
     btn.disabled = true;
     status.className = "";
     status.textContent = "正在打包最新版本…";
